@@ -1,0 +1,57 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+  "entryPoints": [
+    {
+      "filePath": "Main.xaml",
+      "uniqueId": "b41b22f0-57dd-4350-8e8d-775e60871584",
+      "type": "process"
+    },
+    {
+      "filePath": "Tests\\TestCalculateReorder.xaml",
+      "uniqueId": "be7f363c-446e-4b20-9c28-1021c17ceb24",
+      "type": "process",
+      "input": {
+        "type": "object",
+        "properties": {
+          "Scenario": {
+            "type": "string"
+          },
+          "Qty": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "ReorderLevel": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "UnitCost": {
+            "type": "number",
+            "minimum": -1.7976931348623157E+308,
+            "maximum": 1.7976931348623157E+308
+          },
+          "ExpectedOrderQty": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "ExpectedCost": {
+            "type": "number",
+            "minimum": -1.7976931348623157E+308,
+            "maximum": 1.7976931348623157E+308
+          },
+          "ExpectedStatus": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "filePath": "Tests\\TestReorderWorkbook.xaml",
+      "uniqueId": "2fe799ce-e3b5-49ac-99ea-b550a5f8e983",
+      "type": "process"
+    }
+  ]
+}

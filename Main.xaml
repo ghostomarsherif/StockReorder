@@ -1,0 +1,345 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Main" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:si="clr-namespace:System.IO;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>Microsoft.VisualBasic.Core</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
+      <AssemblyReference>System.IO.FileSystem</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>UiPath.Excel.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <StateMachine InitialState="{x:Reference __ReferenceID3}" DisplayName="Low-Stock Reorder State Machine" sap2010:WorkflowViewState.IdRef="StateMachine_1">
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <State x:Name="__ReferenceID3" DisplayName="Start and find low stock" sap2010:WorkflowViewState.IdRef="State_4">
+      <State.Entry>
+        <TryCatch DisplayName="Read stock and prepare list" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+          <TryCatch.Try>
+            <Sequence DisplayName="Initialize run" sap2010:WorkflowViewState.IdRef="Sequence_2">
+              <Assign DisplayName="Reset error message" sap2010:WorkflowViewState.IdRef="Assign_1">
+                <Assign.To>
+                  <OutArgument x:TypeArguments="x:String">[runError]</OutArgument>
+                </Assign.To>
+                <Assign.Value>
+                  <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+                </Assign.Value>
+              </Assign>
+              <Assign DisplayName="Choose input workbook" sap2010:WorkflowViewState.IdRef="Assign_2">
+                <Assign.To>
+                  <OutArgument x:TypeArguments="x:String">[stockPath]</OutArgument>
+                </Assign.To>
+                <Assign.Value>
+                  <InArgument x:TypeArguments="x:String">[Path.Combine("Data", "Stock.xlsx")]</InArgument>
+                </Assign.Value>
+              </Assign>
+              <If Condition="[File.Exists(stockPath)]" DisplayName="Check stock workbook exists" sap2010:WorkflowViewState.IdRef="If_2">
+                <If.Then>
+                  <Sequence DisplayName="Load and prepare stock rows" sap2010:WorkflowViewState.IdRef="Sequence_1">
+                    <ui:ReadRange Range="{x:Null}" AddHeaders="True" DataTable="[stockTable]" DisplayName="Read Stock sheet" sap2010:WorkflowViewState.IdRef="ReadRange_1" SheetName="Stock" WorkbookPath="[stockPath]" />
+                    <If Condition="[Not stockTable.Columns.Contains(&quot;SKU&quot;) OrElse Not stockTable.Columns.Contains(&quot;Product&quot;) OrElse Not stockTable.Columns.Contains(&quot;Qty&quot;) OrElse Not stockTable.Columns.Contains(&quot;ReorderLevel&quot;) OrElse Not stockTable.Columns.Contains(&quot;UnitCost&quot;)]" DisplayName="Check all five required columns" sap2010:WorkflowViewState.IdRef="If_1">
+                      <If.Then>
+                        <Throw DisplayName="Invalid stock file headers" Exception="[New InvalidDataException(&quot;Stock.xlsx must contain SKU, Product, Qty, ReorderLevel and UnitCost.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+                      </If.Then>
+                    </If>
+                    <Assign DisplayName="LINQ: find items at or below reorder level" sap2010:WorkflowViewState.IdRef="Assign_3">
+                      <Assign.To>
+                        <OutArgument x:TypeArguments="scg:List(sd:DataRow)">[lowRows]</OutArgument>
+                      </Assign.To>
+                      <Assign.Value>
+                        <InArgument x:TypeArguments="scg:List(sd:DataRow)">[stockTable.AsEnumerable().Where(Function(r) Convert.ToInt32(r("Qty"), CultureInfo.InvariantCulture) &lt;= Convert.ToInt32(r("ReorderLevel"), CultureInfo.InvariantCulture)).ToList()]</InArgument>
+                      </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Create empty output table" sap2010:WorkflowViewState.IdRef="Assign_4">
+                      <Assign.To>
+                        <OutArgument x:TypeArguments="sd:DataTable">[resultsTable]</OutArgument>
+                      </Assign.To>
+                      <Assign.Value>
+                        <InArgument x:TypeArguments="sd:DataTable">[New DataTable("ReorderList")]</InArgument>
+                      </Assign.Value>
+                    </Assign>
+                    <ui:AddDataColumn x:TypeArguments="x:String" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" MaxLength="{x:Null}" Unique="{x:Null}" ColumnName="SKU" DataTable="[resultsTable]" DisplayName="Add SKU column" sap2010:WorkflowViewState.IdRef="AddDataColumn_1" />
+                    <ui:AddDataColumn x:TypeArguments="x:String" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" MaxLength="{x:Null}" Unique="{x:Null}" ColumnName="Product" DataTable="[resultsTable]" DisplayName="Add Product column" sap2010:WorkflowViewState.IdRef="AddDataColumn_2" />
+                    <ui:AddDataColumn x:TypeArguments="x:Int32" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" MaxLength="{x:Null}" Unique="{x:Null}" ColumnName="Qty" DataTable="[resultsTable]" DisplayName="Add Qty column" sap2010:WorkflowViewState.IdRef="AddDataColumn_3" />
+                    <ui:AddDataColumn x:TypeArguments="x:Int32" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" MaxLength="{x:Null}" Unique="{x:Null}" ColumnName="ReorderLevel" DataTable="[resultsTable]" DisplayName="Add ReorderLevel column" sap2010:WorkflowViewState.IdRef="AddDataColumn_4" />
+                    <ui:AddDataColumn x:TypeArguments="x:Decimal" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" MaxLength="{x:Null}" Unique="{x:Null}" ColumnName="UnitCost" DataTable="[resultsTable]" DisplayName="Add UnitCost column" sap2010:WorkflowViewState.IdRef="AddDataColumn_5" />
+                    <ui:AddDataColumn x:TypeArguments="x:Int32" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" MaxLength="{x:Null}" Unique="{x:Null}" ColumnName="Order Qty" DataTable="[resultsTable]" DisplayName="Add Order Qty column" sap2010:WorkflowViewState.IdRef="AddDataColumn_6" />
+                    <ui:AddDataColumn x:TypeArguments="x:Decimal" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" MaxLength="{x:Null}" Unique="{x:Null}" ColumnName="Cost" DataTable="[resultsTable]" DisplayName="Add Cost column" sap2010:WorkflowViewState.IdRef="AddDataColumn_7" />
+                    <ui:AddDataColumn x:TypeArguments="x:String" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" MaxLength="{x:Null}" Unique="{x:Null}" ColumnName="Status" DataTable="[resultsTable]" DisplayName="Add Status column" sap2010:WorkflowViewState.IdRef="AddDataColumn_8" />
+                    <ui:LogMessage DisplayName="Report read and filter count" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Read &quot; &amp; stockTable.Rows.Count.ToString(CultureInfo.InvariantCulture) &amp; &quot; products; &quot; &amp; lowRows.Count.ToString(CultureInfo.InvariantCulture) &amp; &quot; are low.&quot;]" />
+                    <Assign DisplayName="Start at first low product" sap2010:WorkflowViewState.IdRef="Assign_5">
+                      <Assign.To>
+                        <OutArgument x:TypeArguments="x:Int32">[nextIndex]</OutArgument>
+                      </Assign.To>
+                      <Assign.Value>
+                        <InArgument x:TypeArguments="x:Int32">[0]</InArgument>
+                      </Assign.Value>
+                    </Assign>
+                  </Sequence>
+                </If.Then>
+                <If.Else>
+                  <Assign DisplayName="Record missing stock workbook" sap2010:WorkflowViewState.IdRef="Assign_6">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:String">[runError]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:String">["Stock workbook was not found: " &amp; stockPath]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                </If.Else>
+              </If>
+            </Sequence>
+          </TryCatch.Try>
+          <TryCatch.Catches>
+            <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+              <ActivityAction x:TypeArguments="s:Exception">
+                <ActivityAction.Argument>
+                  <DelegateInArgument x:TypeArguments="s:Exception" Name="caughtError" />
+                </ActivityAction.Argument>
+                <Assign DisplayName="Record initialization failure" sap2010:WorkflowViewState.IdRef="Assign_7">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="x:String">[runError]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="x:String">["Cannot read Data\Stock.xlsx: " &amp; caughtError.Message]</InArgument>
+                  </Assign.Value>
+                </Assign>
+              </ActivityAction>
+            </Catch>
+          </TryCatch.Catches>
+        </TryCatch>
+      </State.Entry>
+      <State.Transitions>
+        <Transition DisplayName="Stock unavailable or invalid" sap2010:WorkflowViewState.IdRef="Transition_5" Condition="[Not String.IsNullOrEmpty(runError)]">
+          <Transition.To>
+            <State x:Name="__ReferenceID1" DisplayName="Finish run" sap2010:WorkflowViewState.IdRef="State_1" IsFinal="True">
+              <State.Entry>
+                <If Condition="[String.IsNullOrEmpty(runError)]" DisplayName="Was the run successful?" sap2010:WorkflowViewState.IdRef="If_4">
+                  <If.Then>
+                    <TryCatch DisplayName="Write reorder report and summarize" sap2010:WorkflowViewState.IdRef="TryCatch_2">
+                      <TryCatch.Try>
+                        <Sequence DisplayName="Publish completed results" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                          <Assign DisplayName="Set output directory" sap2010:WorkflowViewState.IdRef="Assign_8">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:String">[outputDir]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:String">[Path.Combine("Data", "Output")]</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                          <InvokeMethod DisplayName="Ensure Output folder exists" sap2010:WorkflowViewState.IdRef="InvokeMethod_1" MethodName="CreateDirectory" TargetType="si:Directory">
+                            <InArgument x:TypeArguments="x:String">[outputDir]</InArgument>
+                          </InvokeMethod>
+                          <Assign DisplayName="Set workbook path" sap2010:WorkflowViewState.IdRef="Assign_9">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:String">[outputPath]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:String">[Path.GetFullPath(Path.Combine(outputDir, "ReorderList.xlsx"))]</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Create temporary workbook path" sap2010:WorkflowViewState.IdRef="Assign_10">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:String">[tempPath]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:String">[Path.GetFullPath(Path.Combine(outputDir, Guid.NewGuid().ToString("N") &amp; ".xlsx"))]</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                          <If Condition="[resultsTable.Rows.Count &gt; 0]" DisplayName="Sort nonempty report by cost descending" sap2010:WorkflowViewState.IdRef="If_3">
+                            <If.Then>
+                              <Assign DisplayName="LINQ: most expensive order first" sap2010:WorkflowViewState.IdRef="Assign_11">
+                                <Assign.To>
+                                  <OutArgument x:TypeArguments="sd:DataTable">[resultsTable]</OutArgument>
+                                </Assign.To>
+                                <Assign.Value>
+                                  <InArgument x:TypeArguments="sd:DataTable">[resultsTable.AsEnumerable().OrderByDescending(Function(r) Convert.ToDecimal(r("Cost"), CultureInfo.InvariantCulture)).CopyToDataTable()]</InArgument>
+                                </Assign.Value>
+                              </Assign>
+                            </If.Then>
+                          </If>
+                          <InvokeMethod DisplayName="Copy formatted report template" sap2010:WorkflowViewState.IdRef="InvokeMethod_2" MethodName="Copy" TargetType="si:File">
+                            <InArgument x:TypeArguments="x:String">[Path.Combine("Data", "ReorderTemplate.xlsx")]</InArgument>
+                            <InArgument x:TypeArguments="x:String">[tempPath]</InArgument>
+                            <InArgument x:TypeArguments="x:Boolean">[True]</InArgument>
+                          </InvokeMethod>
+                          <ui:WriteRange DataTable="[resultsTable]" DisplayName="Write ReorderList workbook" sap2010:WorkflowViewState.IdRef="WriteRange_1" SheetName="ReorderList" StartingCell="A1" WorkbookPath="[tempPath]" />
+                          <InvokeMethod DisplayName="Replace report from completed staging workbook" sap2010:WorkflowViewState.IdRef="InvokeMethod_3" MethodName="Move" TargetType="si:File">
+                            <InArgument x:TypeArguments="x:String">[tempPath]</InArgument>
+                            <InArgument x:TypeArguments="x:String">[outputPath]</InArgument>
+                            <InArgument x:TypeArguments="x:Boolean">[True]</InArgument>
+                          </InvokeMethod>
+                          <Assign DisplayName="LINQ: count low products" sap2010:WorkflowViewState.IdRef="Assign_12">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:Int32">[lowCount]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:Int32">[resultsTable.AsEnumerable().Count()]</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="LINQ: sum ordered cost" sap2010:WorkflowViewState.IdRef="Assign_13">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:Decimal">[orderedTotal]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:Decimal">[resultsTable.AsEnumerable().Where(Function(r) r("Status").ToString() = "Ordered").Sum(Function(r) Convert.ToDecimal(r("Cost"), CultureInfo.InvariantCulture))]</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="LINQ: count approval orders" sap2010:WorkflowViewState.IdRef="Assign_14">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:Int32">[approvalCount]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:Int32">[resultsTable.AsEnumerable().Count(Function(r) r("Status").ToString() = "Needs approval")]</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                          <ui:LogMessage DisplayName="Final run summary" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Info" Message="[String.Format(CultureInfo.InvariantCulture, &quot;{0} low products · Ordered total {1:N2} EGP · {2} need approval&quot;, lowCount, orderedTotal, approvalCount)]" />
+                        </Sequence>
+                      </TryCatch.Try>
+                      <TryCatch.Catches>
+                        <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_2">
+                          <ActivityAction x:TypeArguments="s:Exception">
+                            <ActivityAction.Argument>
+                              <DelegateInArgument x:TypeArguments="s:Exception" Name="caughtError" />
+                            </ActivityAction.Argument>
+                            <ui:LogMessage DisplayName="Report output failure" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="Error" Message="[&quot;Cannot save reorder report: &quot; &amp; caughtError.Message]" />
+                          </ActivityAction>
+                        </Catch>
+                      </TryCatch.Catches>
+                    </TryCatch>
+                  </If.Then>
+                  <If.Else>
+                    <ui:LogMessage DisplayName="Log one run error" sap2010:WorkflowViewState.IdRef="LogMessage_4" Level="Error" Message="[runError]" />
+                  </If.Else>
+                </If>
+              </State.Entry>
+            </State>
+          </Transition.To>
+        </Transition>
+        <Transition DisplayName="Stock read successfully" sap2010:WorkflowViewState.IdRef="Transition_6" Condition="[String.IsNullOrEmpty(runError)]">
+          <Transition.To>
+            <State x:Name="__ReferenceID0" DisplayName="Pick next product" sap2010:WorkflowViewState.IdRef="State_3">
+              <State.Entry>
+                <Assign DisplayName="Select one row or Nothing when exhausted" sap2010:WorkflowViewState.IdRef="Assign_17">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="sd:DataRow">[currentRow]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="sd:DataRow">[If(nextIndex &lt; lowRows.Count, lowRows(nextIndex), Nothing)]</InArgument>
+                  </Assign.Value>
+                </Assign>
+              </State.Entry>
+              <State.Transitions>
+                <Transition DisplayName="Product available" sap2010:WorkflowViewState.IdRef="Transition_3" Condition="[currentRow IsNot Nothing]">
+                  <Transition.To>
+                    <State x:Name="__ReferenceID2" DisplayName="Handle product" sap2010:WorkflowViewState.IdRef="State_2">
+                      <State.Entry>
+                        <TryCatch DisplayName="Calculate and record one product" sap2010:WorkflowViewState.IdRef="TryCatch_3">
+                          <TryCatch.Try>
+                            <Sequence DisplayName="Handle current product" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                              <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Invoke CalculateReorder workflow" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="CalculateReorder.xaml">
+                                <ui:InvokeWorkflowFile.Arguments>
+                                  <InArgument x:TypeArguments="x:Int32" x:Key="in_Qty">[Convert.ToInt32(currentRow("Qty"), CultureInfo.InvariantCulture)]</InArgument>
+                                  <InArgument x:TypeArguments="x:Int32" x:Key="in_ReorderLevel">[Convert.ToInt32(currentRow("ReorderLevel"), CultureInfo.InvariantCulture)]</InArgument>
+                                  <InArgument x:TypeArguments="x:Decimal" x:Key="in_UnitCost">[Convert.ToDecimal(currentRow("UnitCost"), CultureInfo.InvariantCulture)]</InArgument>
+                                  <OutArgument x:TypeArguments="x:Int32" x:Key="out_OrderQty">[orderQty]</OutArgument>
+                                  <OutArgument x:TypeArguments="x:Decimal" x:Key="out_Cost">[orderCost]</OutArgument>
+                                  <OutArgument x:TypeArguments="x:String" x:Key="out_Status">[status]</OutArgument>
+                                </ui:InvokeWorkflowFile.Arguments>
+                              </ui:InvokeWorkflowFile>
+                              <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[New Object() {currentRow(&quot;SKU&quot;).ToString(), currentRow(&quot;Product&quot;).ToString(), Convert.ToInt32(currentRow(&quot;Qty&quot;), CultureInfo.InvariantCulture), Convert.ToInt32(currentRow(&quot;ReorderLevel&quot;), CultureInfo.InvariantCulture), Convert.ToDecimal(currentRow(&quot;UnitCost&quot;), CultureInfo.InvariantCulture), orderQty, orderCost, status}]" DataTable="[resultsTable]" DisplayName="Append calculated reorder row" sap2010:WorkflowViewState.IdRef="AddDataRow_1" />
+                              <ui:LogMessage DisplayName="Log product decision" sap2010:WorkflowViewState.IdRef="LogMessage_5" Level="Info" Message="[String.Format(CultureInfo.InvariantCulture, &quot;{0}: order {1}, cost {2:N2} EGP, {3}&quot;, currentRow(&quot;SKU&quot;), orderQty, orderCost, status)]" />
+                              <Assign DisplayName="Advance to next product" sap2010:WorkflowViewState.IdRef="Assign_15">
+                                <Assign.To>
+                                  <OutArgument x:TypeArguments="x:Int32">[nextIndex]</OutArgument>
+                                </Assign.To>
+                                <Assign.Value>
+                                  <InArgument x:TypeArguments="x:Int32">[nextIndex + 1]</InArgument>
+                                </Assign.Value>
+                              </Assign>
+                            </Sequence>
+                          </TryCatch.Try>
+                          <TryCatch.Catches>
+                            <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_3">
+                              <ActivityAction x:TypeArguments="s:Exception">
+                                <ActivityAction.Argument>
+                                  <DelegateInArgument x:TypeArguments="s:Exception" Name="caughtError" />
+                                </ActivityAction.Argument>
+                                <Assign DisplayName="Record product processing failure" sap2010:WorkflowViewState.IdRef="Assign_16">
+                                  <Assign.To>
+                                    <OutArgument x:TypeArguments="x:String">[runError]</OutArgument>
+                                  </Assign.To>
+                                  <Assign.Value>
+                                    <InArgument x:TypeArguments="x:String">["Cannot process SKU " &amp; currentRow("SKU").ToString() &amp; ": " &amp; caughtError.Message]</InArgument>
+                                  </Assign.Value>
+                                </Assign>
+                              </ActivityAction>
+                            </Catch>
+                          </TryCatch.Catches>
+                        </TryCatch>
+                      </State.Entry>
+                      <State.Transitions>
+                        <Transition DisplayName="Product handled - select next" sap2010:WorkflowViewState.IdRef="Transition_1" To="{x:Reference __ReferenceID0}" Condition="[String.IsNullOrEmpty(runError)]" />
+                        <Transition DisplayName="Product failed - finish" sap2010:WorkflowViewState.IdRef="Transition_2" To="{x:Reference __ReferenceID1}" Condition="[Not String.IsNullOrEmpty(runError)]" />
+                      </State.Transitions>
+                    </State>
+                  </Transition.To>
+                </Transition>
+                <Transition DisplayName="No products remaining" sap2010:WorkflowViewState.IdRef="Transition_4" To="{x:Reference __ReferenceID1}" Condition="[currentRow Is Nothing]" />
+              </State.Transitions>
+            </State>
+          </Transition.To>
+        </Transition>
+      </State.Transitions>
+    </State>
+    <x:Reference>__ReferenceID0</x:Reference>
+    <x:Reference>__ReferenceID2</x:Reference>
+    <x:Reference>__ReferenceID1</x:Reference>
+    <StateMachine.Variables>
+      <Variable x:TypeArguments="x:String" Name="stockPath" />
+      <Variable x:TypeArguments="sd:DataTable" Name="stockTable" />
+      <Variable x:TypeArguments="scg:List(sd:DataRow)" Name="lowRows" />
+      <Variable x:TypeArguments="sd:DataTable" Name="resultsTable" />
+      <Variable x:TypeArguments="x:Int32" Name="nextIndex" />
+      <Variable x:TypeArguments="sd:DataRow" Name="currentRow" />
+      <Variable x:TypeArguments="x:String" Name="runError" />
+      <Variable x:TypeArguments="x:Int32" Name="orderQty" />
+      <Variable x:TypeArguments="x:Decimal" Name="orderCost" />
+      <Variable x:TypeArguments="x:String" Name="status" />
+      <Variable x:TypeArguments="x:String" Name="outputDir" />
+      <Variable x:TypeArguments="x:String" Name="outputPath" />
+      <Variable x:TypeArguments="x:String" Name="tempPath" />
+      <Variable x:TypeArguments="x:Int32" Name="lowCount" />
+      <Variable x:TypeArguments="x:Decimal" Name="orderedTotal" />
+      <Variable x:TypeArguments="x:Int32" Name="approvalCount" />
+    </StateMachine.Variables>
+  </StateMachine>
+</Activity>

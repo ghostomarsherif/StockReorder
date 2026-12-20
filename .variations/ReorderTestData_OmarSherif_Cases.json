@@ -1,0 +1,56 @@
+[
+  {
+    "Scenario": "AtReorderLevel",
+    "Qty": 4,
+    "ReorderLevel": 4,
+    "UnitCost": 250,
+    "ExpectedOrderQty": 4,
+    "ExpectedCost": 1000,
+    "ExpectedStatus": "Ordered"
+  },
+  {
+    "Scenario": "Exactly10000",
+    "Qty": 2,
+    "ReorderLevel": 6,
+    "UnitCost": 1000,
+    "ExpectedOrderQty": 10,
+    "ExpectedCost": 10000,
+    "ExpectedStatus": "Ordered"
+  },
+  {
+    "Scenario": "JustOver10000",
+    "Qty": 1,
+    "ReorderLevel": 1,
+    "UnitCost": 10000.01,
+    "ExpectedOrderQty": 1,
+    "ExpectedCost": 10000.01,
+    "ExpectedStatus": "Needs approval"
+  },
+  {
+    "Scenario": "NormalOrdered",
+    "Qty": 5,
+    "ReorderLevel": 12,
+    "UnitCost": 150,
+    "ExpectedOrderQty": 19,
+    "ExpectedCost": 2850,
+    "ExpectedStatus": "Ordered"
+  },
+  {
+    "Scenario": "NormalApproval",
+    "Qty": 2,
+    "ReorderLevel": 8,
+    "UnitCost": 1250,
+    "ExpectedOrderQty": 14,
+    "ExpectedCost": 17500,
+    "ExpectedStatus": "Needs approval"
+  },
+  {
+    "Scenario": "JustBelow10000",
+    "Qty": 1,
+    "ReorderLevel": 1,
+    "UnitCost": 9999.99,
+    "ExpectedOrderQty": 1,
+    "ExpectedCost": 9999.99,
+    "ExpectedStatus": "Ordered"
+  }
+]

@@ -1,0 +1,122 @@
+{
+  "name": "StockReorder",
+  "projectId": "588c89c3-d61a-4c76-a84b-2caf45268916",
+  "description": "Delta Trading low-stock reorder state machine",
+  "main": "Main.xaml",
+  "dependencies": {
+    "UiPath.System.Activities": "[26.2.4]",
+    "UiPath.Excel.Activities": "[3.4.1]",
+    "UiPath.Testing.Activities": "[25.10.1]"
+  },
+  "webServices": [],
+  "entitiesStores": [],
+  "schemaVersion": "4.0",
+  "studioVersion": "25.10.14.0",
+  "projectVersion": "1.0.0",
+  "runtimeOptions": {
+    "autoDispose": false,
+    "netFrameworkLazyLoading": false,
+    "isPausable": true,
+    "isAttended": false,
+    "requiresUserInteraction": false,
+    "supportsPersistence": false,
+    "workflowSerialization": "NewtonsoftJson",
+    "excludedLoggedData": [
+      "Private:*",
+      "*password*"
+    ],
+    "executionType": "Workflow",
+    "readyForPiP": false,
+    "startsInPiP": false,
+    "mustRestoreAllDependencies": true
+  },
+  "designOptions": {
+    "projectProfile": "Developement",
+    "outputType": "Process",
+    "libraryOptions": {
+      "privateWorkflows": []
+    },
+    "processOptions": {
+      "ignoredFiles": []
+    },
+    "fileInfoCollection": [
+      {
+        "editingStatus": "InProgress",
+        "testCaseId": "be7f363c-446e-4b20-9c28-1021c17ceb24",
+        "dataVariationFilePath": ".variations\\ReorderTestData_OmarSherif_Cases.json",
+        "testCaseType": "TestCase",
+        "executionTemplateInvokeIsolated": false,
+        "fileName": "Tests\\TestCalculateReorder.xaml"
+      },
+      {
+        "editingStatus": "InProgress",
+        "testCaseId": "2fe799ce-e3b5-49ac-99ea-b550a5f8e983",
+        "testCaseType": "TestCase",
+        "executionTemplateInvokeIsolated": false,
+        "fileName": "Tests\\TestReorderWorkbook.xaml"
+      }
+    ],
+    "saveToCloud": false
+  },
+  "expressionLanguage": "VisualBasic",
+  "targetFramework": "Windows",
+  "entryPoints": [
+    {
+      "filePath": "Main.xaml",
+      "uniqueId": "b41b22f0-57dd-4350-8e8d-775e60871584",
+      "input": [],
+      "output": []
+    },
+    {
+      "filePath": "Tests\\TestCalculateReorder.xaml",
+      "uniqueId": "be7f363c-446e-4b20-9c28-1021c17ceb24",
+      "input": [
+        {
+          "name": "Scenario",
+          "type": "System.String",
+          "required": false
+        },
+        {
+          "name": "Qty",
+          "type": "System.Int32",
+          "required": false
+        },
+        {
+          "name": "ReorderLevel",
+          "type": "System.Int32",
+          "required": false
+        },
+        {
+          "name": "UnitCost",
+          "type": "System.Double",
+          "required": false
+        },
+        {
+          "name": "ExpectedOrderQty",
+          "type": "System.Int32",
+          "required": false
+        },
+        {
+          "name": "ExpectedCost",
+          "type": "System.Double",
+          "required": false
+        },
+        {
+          "name": "ExpectedStatus",
+          "type": "System.String",
+          "required": false
+        }
+      ],
+      "output": []
+    },
+    {
+      "filePath": "Tests\\TestReorderWorkbook.xaml",
+      "uniqueId": "2fe799ce-e3b5-49ac-99ea-b550a5f8e983",
+      "input": [],
+      "output": []
+    }
+  ],
+  "isTemplate": false,
+  "templateProjectData": {},
+  "publishData": {}
+}

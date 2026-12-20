@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Activity xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:ut="clr-namespace:UiPath.Testing.Activities;assembly=UiPath.Testing.Activities" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:io="clr-namespace:System.IO;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" x:Class="TestCalculateReorder" mc:Ignorable="sap2010" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1">
+  <x:Members>
+    <x:Property Name="Scenario" Type="InArgument(x:String)"/>
+    <x:Property Name="Qty" Type="InArgument(x:Int32)"/>
+    <x:Property Name="ReorderLevel" Type="InArgument(x:Int32)"/>
+    <x:Property Name="UnitCost" Type="InArgument(x:Double)"/>
+    <x:Property Name="ExpectedOrderQty" Type="InArgument(x:Int32)"/>
+    <x:Property Name="ExpectedCost" Type="InArgument(x:Double)"/>
+    <x:Property Name="ExpectedStatus" Type="InArgument(x:String)"/>
+  </x:Members>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.IO.FileSystem</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic.Core</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Excel.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Testing.Activities</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Test CalculateReorder per variation" sap2010:WorkflowViewState.IdRef="Sequence_4">
+    <Sequence.Variables>
+      <Variable Name="orderQty" x:TypeArguments="x:Int32"/>
+      <Variable Name="orderCost" x:TypeArguments="x:Decimal"/>
+      <Variable Name="status" x:TypeArguments="x:String"/>
+    </Sequence.Variables>
+    <Sequence DisplayName="... Given" sap2010:WorkflowViewState.IdRef="Sequence_1">
+      <ui:LogMessage DisplayName="Log case name" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Testing &quot; &amp; Scenario]"/>
+    </Sequence>
+    <Sequence DisplayName="... When" sap2010:WorkflowViewState.IdRef="Sequence_2">
+      <ui:InvokeWorkflowFile DisplayName="Run reorder calculation" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" WorkflowFileName="CalculateReorder.xaml" UnSafe="False">
+        <ui:InvokeWorkflowFile.Arguments>
+          <scg:Dictionary x:TypeArguments="x:String, Argument">
+            <InArgument x:TypeArguments="x:Int32" x:Key="in_Qty">[CInt(Qty)]</InArgument>
+            <InArgument x:TypeArguments="x:Int32" x:Key="in_ReorderLevel">[CInt(ReorderLevel)]</InArgument>
+            <InArgument x:TypeArguments="x:Decimal" x:Key="in_UnitCost">[CDec(UnitCost)]</InArgument>
+            <OutArgument x:TypeArguments="x:Int32" x:Key="out_OrderQty">[orderQty]</OutArgument>
+            <OutArgument x:TypeArguments="x:Decimal" x:Key="out_Cost">[orderCost]</OutArgument>
+            <OutArgument x:TypeArguments="x:String" x:Key="out_Status">[status]</OutArgument>
+          </scg:Dictionary>
+        </ui:InvokeWorkflowFile.Arguments>
+      </ui:InvokeWorkflowFile>
+    </Sequence>
+    <Sequence DisplayName="... Then" sap2010:WorkflowViewState.IdRef="Sequence_3">
+      <ut:VerifyExpression DisplayName="Verify order quantity" sap2010:WorkflowViewState.IdRef="VerifyExpression_1" Expression="[orderQty = CInt(ExpectedOrderQty)]" ContinueOnFailure="False" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False"/>
+      <ut:VerifyExpression DisplayName="Verify order cost" sap2010:WorkflowViewState.IdRef="VerifyExpression_2" Expression="[orderCost = CDec(ExpectedCost)]" ContinueOnFailure="False" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False"/>
+      <ut:VerifyExpression DisplayName="Verify status" sap2010:WorkflowViewState.IdRef="VerifyExpression_3" Expression="[status = ExpectedStatus]" ContinueOnFailure="False" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False"/>
+      <ui:LogMessage DisplayName="Log verified row" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Info" Message="[String.Format(CultureInfo.InvariantCulture, &quot;{0}: order {1}, cost {2:N2}, {3}&quot;, Scenario, orderQty, orderCost, status)]"/>
+    </Sequence>
+  </Sequence>
+</Activity>
