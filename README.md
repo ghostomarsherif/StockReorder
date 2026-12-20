@@ -1,4 +1,4 @@
-# StockReorder — Omar Sherif
+# StockReorder
 
 Delta Trading | Sprint 3, Week 5
 
