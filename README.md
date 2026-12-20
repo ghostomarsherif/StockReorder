@@ -35,6 +35,4 @@ To prove the threshold test detects a change, temporarily change the threshold i
 2. Run Main.xaml. It should go directly from Start to Finish and log a single error describing the missing file.
 3. Restore the name to Stock.xlsx and run Main.xaml again.
 
-## Submission
 
-After the normal Studio run, copy the output workbook to the submission root as ReorderList_OmarSherif.xlsx. Capture OutputPanel_OmarSherif.png showing the full-run summary and TestExplorer_OmarSherif.png showing all six variations passing. Commit and push the project to a public GitHub repository using Studio's Git integration, then paste its URL in GitHub.txt at the submission root.
