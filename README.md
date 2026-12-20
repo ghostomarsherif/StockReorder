@@ -1,6 +1,6 @@
 # StockReorder
 
-Delta Trading | Sprint 3, Week 5
+Delta Trading
 
 ## Open and run
 
